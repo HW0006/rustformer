@@ -1,0 +1,256 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Little Rust Robot Who Finishes Your Story</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: a single notebook page (chalkboard in dark mode); each idea is one doodle plus two or three short sentences */
+:root {
+  --paper: #FDFDF9; --rule: #D6E4F2; --margin: #F2C2C2;
+  --ink: #2A2E39; --soft: #5E6573;
+  --blue: #2F6FD0; --green: #2C9455; --red: #D2463A; --yellow: #E9A91E; --purple: #7A5BC8;
+  --blue-fill: #DCE8FA; --green-fill: #DDF2E4; --red-fill: #FADEDA; --yellow-fill: #FCEFCB; --purple-fill: #E7E0F7;
+  --hand: "Patrick Hand", "Comic Sans MS", "Chalkboard SE", cursive;
+  --title: "Caveat", "Patrick Hand", "Comic Sans MS", cursive;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #1E2B27; --rule: #263832; --margin: #4A3434; --ink: #EEEEE4; --soft: #B5BDB6;
+  --blue: #84B2F5; --green: #7FD39C; --red: #F59284; --yellow: #F5CF6B; --purple: #BBA7F2;
+  --blue-fill: #29405A; --green-fill: #24443A; --red-fill: #4D302E; --yellow-fill: #4A4128; --purple-fill: #3A3354;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #1E2B27; --rule: #263832; --margin: #4A3434; --ink: #EEEEE4; --soft: #B5BDB6;
+  --blue: #84B2F5; --green: #7FD39C; --red: #F59284; --yellow: #F5CF6B; --purple: #BBA7F2;
+  --blue-fill: #29405A; --green-fill: #24443A; --red-fill: #4D302E; --yellow-fill: #4A4128; --purple-fill: #3A3354;
+  color-scheme: dark; }
+body {
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
+  color: var(--ink); font-family: var(--hand); font-size: 20px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 40px 72px; display: grid; gap: 52px; position: relative; }
+h1, h2 { font-family: var(--title); font-weight: 700; margin: 0; line-height: 1.1; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 8vw, 3.8rem); }
+h2 { font-size: 2.2rem; color: var(--blue); }
+p { margin: 0; max-width: 60ch; }
+section, header { display: grid; gap: 14px; }
+.sub { color: var(--soft); font-size: 1.15rem; }
+mark { background: var(--yellow-fill); color: inherit; padding: 0 4px; border-radius: 3px; }
+.say { font-family: ui-monospace, Menlo, monospace; font-size: .8em; background: var(--blue-fill); padding: 1px 6px; border-radius: 4px; }
+.doodle { overflow-x: auto; }
+.doodle svg { display: block; width: 100%; min-width: 520px; height: auto; color: var(--ink); }
+svg text { font-family: var(--hand); fill: var(--ink); font-size: 17px; }
+svg .small { font-size: 14px; fill: var(--soft); }
+svg .big { font-family: var(--title); font-size: 26px; font-weight: 700; }
+svg .ink { stroke: var(--ink); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+svg .f-paper { fill: var(--paper); }
+svg .f-blue { fill: var(--blue-fill); } svg .f-green { fill: var(--green-fill); } svg .f-red { fill: var(--red-fill); }
+svg .f-yellow { fill: var(--yellow-fill); } svg .f-purple { fill: var(--purple-fill); }
+svg .s-blue { stroke: var(--blue); } svg .s-green { stroke: var(--green); } svg .s-red { stroke: var(--red); }
+svg .t-blue { fill: var(--blue); } svg .t-green { fill: var(--green); } svg .t-red { fill: var(--red); } svg .t-purple { fill: var(--purple); }
+svg .solid-ink { fill: var(--ink); }
+svg .solid-yellow { fill: var(--yellow); } svg .solid-green { fill: var(--green); } svg .solid-red { fill: var(--red); }
+svg .dash { stroke-dasharray: 8 6; }
+.grown-up { border-top: 2px dashed var(--rule); padding-top: 24px; color: var(--soft); font-size: 1rem; display: grid; gap: 8px; }
+.grown-up b { color: var(--ink); font-weight: normal; text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; }
+</style>
+
+<!-- shared "pencil wobble" filter for the doodles -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/>
+    <feDisplacementMap in="SourceGraphic" scale="3.2"/>
+  </filter>
+</svg>
+
+<main>
+  <header>
+    <h1>The Little Rust Robot Who Finishes Your Story</h1>
+    <p class="sub">What the rustformer program does, explained with doodles.</p>
+  </header>
+
+  <!-- 1 -->
+  <section>
+    <h2>1. The job</h2>
+    <p>You type the start of a story, like <mark>"Once upon a time"</mark>. A tiny robot, built from scratch in a language called Rust, reads it and keeps going — guessing the next bit, over and over, until it's written a whole story.</p>
+    <div class="doodle">
+      <svg viewBox="0 0 640 240" role="img" aria-label="A kid types Once upon a time into a box. A little rust-colored robot reads it and starts continuing the story.">
+        <g filter="url(#wob)">
+          <!-- kid -->
+          <circle cx="80" cy="110" r="24" class="ink f-paper"/>
+          <path d="M60,96 q20,-18 40,0" class="ink"/>
+          <circle cx="72" cy="112" r="2" class="solid-ink"/><circle cx="88" cy="112" r="2" class="solid-ink"/>
+          <path d="M72,122 q8,6 16,0" class="ink"/>
+          <path d="M54,210 L62,140 L98,140 L106,210 Z" class="ink f-blue"/>
+          <!-- typing box -->
+          <rect x="150" y="80" width="190" height="60" rx="8" class="ink f-paper"/>
+          <path d="M160,112 h40 M204,112 h30" class="ink" style="stroke-width:1.6"/>
+          <!-- arrow -->
+          <path d="M350,110 h50 M388,100 l12,10 l-12,10" class="ink"/>
+          <!-- robot, rust-orange -->
+          <line x1="470" y1="62" x2="470" y2="82" class="ink"/><circle cx="470" cy="56" r="6" class="ink solid-red"/>
+          <rect x="440" y="82" width="60" height="50" rx="8" class="ink f-red"/>
+          <circle cx="458" cy="104" r="6" class="ink f-paper"/><circle cx="482" cy="104" r="6" class="ink f-paper"/>
+          <path d="M458,121 h24" class="ink"/>
+          <rect x="445" y="138" width="50" height="62" rx="6" class="ink f-red"/>
+          <path d="M452,212 v-12 M488,212 v-12" class="ink"/>
+          <!-- thought bubble -->
+          <circle cx="528" cy="58" r="4" class="ink f-paper"/><circle cx="542" cy="42" r="6" class="ink f-paper"/>
+          <ellipse cx="548" cy="16" rx="60" ry="22" class="ink f-paper"/>
+        </g>
+        <text x="245" y="68" text-anchor="middle">Once upon a time</text>
+        <text x="548" y="12" text-anchor="middle" class="small">...there was a little...</text>
+        <text x="80" y="236" text-anchor="middle" class="small">you</text>
+        <text x="470" y="236" text-anchor="middle" class="small">the rust robot</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <h2>2. It can't read whole words</h2>
+    <p>First the robot chops your sentence into tiny puzzle pieces, called <mark>tokens</mark> — sometimes a whole word, sometimes just a few letters. Then, piece by piece, it guesses which piece comes next, and picks one.</p>
+    <div class="doodle">
+      <svg viewBox="0 0 640 220" role="img" aria-label="Once upon a time is chopped into puzzle piece tokens. Several candidate next pieces appear, and one is circled as the chosen pick.">
+        <g filter="url(#wob)">
+          <rect x="20" y="40" width="64" height="44" rx="6" class="ink f-yellow"/>
+          <rect x="92" y="40" width="64" height="44" rx="6" class="ink f-yellow"/>
+          <rect x="164" y="40" width="40" height="44" rx="6" class="ink f-yellow"/>
+          <rect x="212" y="40" width="48" height="44" rx="6" class="ink f-yellow"/>
+          <!-- arrow -->
+          <path d="M280,62 h50 M318,52 l12,10 l-12,10" class="ink"/>
+          <!-- candidate bubbles -->
+          <rect x="360" y="20" width="70" height="36" rx="18" class="ink f-paper"/>
+          <rect x="450" y="70" width="70" height="36" rx="18" class="ink f-green"/>
+          <rect x="360" y="120" width="70" height="36" rx="18" class="ink f-paper"/>
+          <ellipse cx="485" cy="88" rx="52" ry="30" class="ink s-red dash"/>
+        </g>
+        <text x="52" y="66" text-anchor="middle">Once</text>
+        <text x="124" y="66" text-anchor="middle">upon</text>
+        <text x="184" y="66" text-anchor="middle">a</text>
+        <text x="236" y="66" text-anchor="middle">time</text>
+        <text x="395" y="42" text-anchor="middle">girl</text>
+        <text x="485" y="92" text-anchor="middle">there</text>
+        <text x="395" y="142" text-anchor="middle">cat</text>
+        <text x="485" y="180" text-anchor="middle" class="t-red">picked!</text>
+        <text x="130" y="100" text-anchor="middle" class="small">tiny puzzle pieces</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <h2>3. It looks back before guessing</h2>
+    <p>Before picking the next piece, the robot looks back at every piece it already wrote — and pays <mark>more attention</mark> to some than others. This is called attention, and it's how the story stays on topic.</p>
+    <div class="doodle">
+      <svg viewBox="0 0 640 220" role="img" aria-label="The robot looks back at previous puzzle pieces through a magnifying glass, with thicker lines showing it pays more attention to some pieces than others.">
+        <g filter="url(#wob)">
+          <rect x="20" y="150" width="60" height="40" rx="6" class="ink f-yellow"/>
+          <rect x="95" y="150" width="60" height="40" rx="6" class="ink f-yellow"/>
+          <rect x="170" y="150" width="60" height="40" rx="6" class="ink f-yellow"/>
+          <rect x="245" y="150" width="60" height="40" rx="6" class="ink f-yellow"/>
+          <rect x="320" y="150" width="60" height="40" rx="6" class="ink f-yellow"/>
+          <!-- magnifying glass -->
+          <circle cx="470" cy="80" r="38" class="ink f-paper"/>
+          <path d="M497,107 L540,150" class="ink" style="stroke-width:6"/>
+          <!-- attention lines, varying thickness -->
+          <path d="M50,150 L450,96" class="ink s-blue" style="stroke-width:1"/>
+          <path d="M125,150 L450,92" class="ink s-blue" style="stroke-width:1.5"/>
+          <path d="M200,150 L450,86" class="ink s-blue" style="stroke-width:5"/>
+          <path d="M275,150 L450,80" class="ink s-blue" style="stroke-width:2"/>
+          <path d="M350,150 L452,72" class="ink s-blue" style="stroke-width:6.5"/>
+        </g>
+        <text x="50" y="176" text-anchor="middle" class="small">Once</text>
+        <text x="125" y="176" text-anchor="middle" class="small">upon</text>
+        <text x="200" y="176" text-anchor="middle" class="small">a</text>
+        <text x="275" y="176" text-anchor="middle" class="small">time,</text>
+        <text x="350" y="176" text-anchor="middle" class="small">there</text>
+        <text x="470" y="84" text-anchor="middle">?</text>
+        <text x="470" y="208" text-anchor="middle" class="small">thick line = more attention</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <h2>4. The robot's whole brain is just numbers</h2>
+    <p>The robot's brain fits in one file: millions of numbers. There's <mark>no borrowed AI software</mark> inside — every multiplication between those numbers was written by hand, piece by piece, in plain Rust.</p>
+    <div class="doodle">
+      <svg viewBox="0 0 640 220" role="img" aria-label="A closed book labeled the brain, full of rows of numbers, with a note saying zero unsafe tricks and zero borrowed AI libraries.">
+        <g filter="url(#wob)">
+          <rect x="180" y="20" width="280" height="180" rx="10" class="ink f-purple"/>
+          <path d="M320,20 v180" class="ink dash" style="stroke-width:1.4"/>
+          <path d="M200,56 h100 M200,80 h110 M200,104 h90 M200,128 h105 M200,152 h95 M200,176 h115" class="ink" style="stroke-width:1.4;opacity:.55"/>
+          <path d="M340,56 h100 M340,80 h110 M340,104 h90 M340,128 h105 M340,152 h95 M340,176 h115" class="ink" style="stroke-width:1.4;opacity:.55"/>
+          <rect x="20" y="70" width="130" height="80" rx="8" class="ink f-green"/>
+        </g>
+        <text x="320" y="44" text-anchor="middle" class="big">the brain</text>
+        <text x="85" y="100" text-anchor="middle">0 unsafe</text>
+        <text x="85" y="122" text-anchor="middle">tricks</text>
+        <text x="85" y="144" text-anchor="middle" class="small">(written by hand)</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <h2>5. Ten helpers instead of one</h2>
+    <p>The slowest part of guessing is a giant multiplication. Instead of doing it alone, the robot hands out rows of the job to every helper (core) your computer has, all working <mark>at the same time</mark>.</p>
+    <div class="doodle">
+      <svg viewBox="0 0 640 260" role="img" aria-label="Bar chart. One helper takes 0.41 seconds. Ten helpers working together take 0.06 seconds, almost seven times faster.">
+        <g filter="url(#wob)">
+          <path d="M20,220 h600" class="ink"/>
+          <rect x="90" y="40" width="90" height="180" class="ink f-red"/>
+          <rect x="420" y="193" width="90" height="27" class="ink f-green"/>
+        </g>
+        <text x="135" y="28" text-anchor="middle" class="big">1 helper</text>
+        <text x="465" y="28" text-anchor="middle" class="big">10 helpers</text>
+        <text x="135" y="114" text-anchor="middle">0.41s</text>
+        <text x="465" y="183" text-anchor="middle">0.06s</text>
+        <text x="300" y="150" text-anchor="middle" class="t-green" style="font-size:22px">6.9x faster!</text>
+        <text x="135" y="246" text-anchor="middle" class="small">doing it all alone</text>
+        <text x="465" y="246" text-anchor="middle" class="small">splitting the rows up</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <h2>6. The report card</h2>
+    <p>Before trusting the robot, we gave it a report card — including the final test: could it actually write a real story using a real, downloaded brain file?</p>
+    <div class="doodle">
+      <svg viewBox="0 0 640 270" role="img" aria-label="A report card with four checks: builds with no errors, zero unsafe tricks, passed a test with made-up numbers, and wrote a real story at 330 words per second.">
+        <g filter="url(#wob)">
+          <rect x="150" y="14" width="340" height="222" rx="8" class="ink f-paper"/>
+          <path d="M170,58 h300" class="ink"/>
+          <rect x="176" y="76" width="20" height="20" class="ink"/>
+          <rect x="176" y="118" width="20" height="20" class="ink"/>
+          <rect x="176" y="160" width="20" height="20" class="ink"/>
+          <rect x="176" y="202" width="20" height="20" class="ink"/>
+          <path d="M179,86 l6,7 l12,-16 M179,128 l6,7 l12,-16 M179,170 l6,7 l12,-16 M179,212 l6,7 l12,-16" class="ink s-green" style="stroke-width:3"/>
+          <rect x="520" y="150" width="56" height="46" rx="8" class="ink f-red"/>
+          <circle cx="538" cy="170" r="5" class="ink f-paper"/><circle cx="558" cy="170" r="5" class="ink f-paper"/>
+          <path d="M538,184 q10,8 20,0" class="ink"/>
+          <rect x="526" y="200" width="44" height="44" rx="6" class="ink f-red"/>
+        </g>
+        <text x="320" y="46" text-anchor="middle" class="big">Robot's Report Card</text>
+        <text x="210" y="92">Builds with no errors</text>
+        <text x="210" y="134">Zero unsafe tricks</text>
+        <text x="210" y="176">Passed a test with made-up numbers</text>
+        <text x="210" y="218">Wrote a real story, 330 words/sec</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>The big idea</h2>
+    <p>Guess the next tiny piece. Look back at everything already said. Do the big multiplication by sharing the work. <mark>No borrowed magic</mark> — just numbers, and rules written by hand.</p>
+  </section>
+
+  <footer class="grown-up">
+    <p><b>For grown-ups:</b> this explains <span class="say">rustformer</span>, a from-scratch Llama2-architecture inference engine (RMSNorm, RoPE, grouped-query attention with a KV cache, SwiGLU FFN) written in safe Rust — zero <span class="say">unsafe</span> blocks, no ML framework. It's checkpoint-compatible with Karpathy's <span class="say">llama2.c</span>, so it loads real pretrained weights. The matmul (the dominant cost of every forward pass) is parallelized across cores with rayon: measured on this machine, a 4096x4096 matrix-vector multiply ran at 0.411s sequential vs 0.059s parallel across 10 threads, a 6.94x speedup. <span class="say">tests/end_to_end.rs</span> builds a synthetic checkpoint and tokenizer and runs a full generation loop to verify correctness with no network access. Verified live on Karpathy's <span class="say">stories15M.bin</span>: coherent story output at 330 tok/s. Public repo: <span class="say">github.com/HW0006/rustformer</span>.</p>
+  </footer>
+</main>
+
+</body></html>

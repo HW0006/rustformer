@@ -12,6 +12,14 @@ files that project produces, so it can run real pretrained weights
 (e.g. the `stories15M.bin` / `stories42M.bin` / `stories110M.bin` models
 trained on TinyStories), not just synthetic test data.
 
+## What it does
+
+It runs a small AI language model and generates text from a prompt —
+the same basic function as ChatGPT, just a much smaller model, with no
+Python or PyTorch involved. Give it a prompt like `"Once upon a time"`
+and it predicts the next word over and over to produce a story, doing
+the neural-network math itself instead of calling an existing AI library.
+
 ## Why this exists
 
 Most "I built an LLM" portfolio projects stop at calling a Python
